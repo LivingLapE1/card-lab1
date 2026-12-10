@@ -7,18 +7,69 @@
    (같은 단어에 여러 형식이 있으면 png가 먼저 쓰입니다)
 4. 파일이 없는 단어는 이모지가 대신 나옵니다.
 5. 넣은 뒤에는 게임 화면을 새로고침(F5)하세요.
-6. 확인: 레벨 선택 화면 > "단어·그림 보기"에서 단어마다 "그림 파일 ✔" 또는 "없음"이 표시됩니다.
+6. 확인: 학년 선택 화면 또는 레벨 선택 화면 > "단어·그림 보기"에서 단어마다 "그림 파일 ✔" 또는 "없음"이 표시되고,
+   위쪽에 "그림 파일 있는 단어 n개 / 50개"가 보입니다.
 
 [권장 그림 규격]
 - 정사각형, 400 x 400 픽셀 정도
 - 흰색 또는 투명 배경, 그림이 가운데 오도록
 - 파일 하나에 300KB 이하 (태블릿에서 빨리 뜹니다)
+- Fun English 그림 방식(design/DESIGN.md): 3px 검정 외곽선, 팔레트 단색
 
-[필요한 파일 이름 80개]
-3-1: book pencil eraser ruler bag desk chair classroom teacher student apple banana cat dog ball read write draw run jump
-3-2: mother father sister brother house bedroom kitchen bed table door window clock milk bread cake sit sleep eat drink open
-4-1: bird fish rabbit duck turtle tree flower leaf sun cloud rain snow park bike kite fly swim climb ride sing
-4-2: shirt shoes hat coat socks pants pizza rice egg carrot tomato bus car train boat cook wash wear buy make
+[필요한 파일 이름 200개 - 학년마다 50개]
+3학년: book pencil eraser ruler bag desk chair classroom teacher student
+       apple banana cat dog ball read write draw run jump
+       mother father sister brother house bedroom kitchen bed table door
+       window clock milk bread cake sit sleep eat drink open
+       eye ear nose mouth hand foot baby pig cow robot
+4학년: bird fish rabbit duck turtle tree flower leaf sun cloud
+       rain snow park bike kite fly swim climb ride sing
+       shirt shoes hat coat socks pants pizza rice egg carrot
+       tomato bus car train boat cook wash wear buy lion
+       tiger monkey elephant bear moon star dance walk happy sad
+5학년: horse sheep frog giraffe zebra penguin snake whale ant bee
+       butterfly grape strawberry watermelon potato corn onion cheese sandwich arm
+       leg tooth umbrella key gift camera glasses watch map piano
+       guitar violin drum baseball basketball tennis skate ski cry laugh
+       clap cut clean listen paint hungry sleepy angry hot cold
+6학년: hospital library museum bank bakery station castle farm doctor nurse
+       police farmer pilot scientist singer mountain river sea beach island
+       forest rainbow earth airplane subway taxi truck rocket ambulance bridge
+       computer letter trash dinosaur fever headache medicine sneeze recycle plant
+       fix camp shower dig sick tired scared surprised thirsty strong
 
-[이모지로는 뜻이 잘 안 보이는 단어 - 그림 파일을 먼저 만들면 좋아요]
-eraser, desk, jump, bedroom, kitchen, table, sit, eat, open, fly, wear, buy, make
+[이모지로는 뜻이 잘 안 보이는 단어 26개 - 그림 파일을 먼저 만들면 좋아요]
+(학년 / 파일 이름 / 지금 이모지가 보이는 모습 → 그림에 담을 장면)
+3학년
+  eraser     🧽 스펀지            → 분홍 지우개로 연필 자국을 지우는 모습
+  desk       🗄️ 서류함            → 서랍 달린 학교 책상
+  classroom  🏫 학교 건물         → 칠판과 책상 줄이 보이는 교실 안
+  jump       🤸 옆돌기            → 두 발로 뛰어오른 아이 + 바닥 그림자
+  sister     👧 여자아이          → 가족 그림에서 누나·언니·여동생에 표시
+  brother    👦 남자아이          → 가족 그림에서 형·오빠·남동생에 표시
+  bedroom    🛌 누워 자는 사람    → 침대·창문·옷장이 있는 방 (사람 없이)
+  kitchen    🍳 프라이팬          → 싱크대·가스레인지·냄비가 있는 부엌
+  table      🍽️ 접시              → 다리 넷 달린 식탁 (책상과 다르게 넓고 낮게)
+  sit        🧘 명상 자세         → 의자에 앉는 아이
+  eat        😋 맛있는 표정       → 숟가락으로 밥을 먹는 아이
+  open       🔓 자물쇠            → 뚜껑이 열린 상자 (door와 겹치지 않게 문은 피함)
+4학년
+  park       🏞️ 산과 강 풍경      → 벤치·나무·미끄럼틀이 있는 동네 공원
+  fly        🕊️ 비둘기            → 날개를 펴고 하늘을 나는 모습 + 움직임 선
+  wear       🧤 장갑              → 외투 소매에 팔을 넣는 아이
+  buy        🛒 카트              → 가게에서 돈을 내고 물건을 받는 아이
+5학년
+  hungry     🤤 침 흘리는 얼굴    → 배를 잡고 빈 접시를 보는 아이
+6학년
+  library    📚 책 더미           → 책장이 가득한 방에서 책을 읽는 사람들
+  bakery     🥐 크루아상          → 빵이 진열된 가게 앞
+  farm       🚜 트랙터            → 헛간·밭·울타리
+  nurse      💉 주사기            → 체온계를 든 간호사 (성별 고정관념 피하기)
+  river      🛶 카누              → 산 사이로 흐르는 강
+  fever      🌡️ 온도계            → 이마가 빨갛고 체온계를 문 아이
+  headache   🤕 붕대 감은 얼굴    → 머리를 감싸 쥔 아이 + 번개 표시
+  dig        ⛏️ 곡괭이            → 삽으로 땅을 파는 아이
+  thirsty    🚰 수도꼭지          → 혀를 내밀고 물컵을 바라보는 아이
+
+(여유가 되면) 도구만 보여 주는 동사(cut ✂️, clean 🧹, listen 🎧, paint 🖌️, fix 🔧, read 📖, drink 🥤 등)도
+동작 그림으로 바꾸면 더 좋습니다.

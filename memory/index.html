@@ -115,7 +115,7 @@ a{color:inherit}
 .noauth h2{font:400 36px/1.1 var(--f-title)}
 .noauth p{font-weight:600;font-size:18px}
 
-/* 학기 선택: 게임 카트리지 */
+/* 학년 선택: 게임 카트리지 */
 .carts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
 .cart{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border:var(--line);border-radius:14px 14px 6px 6px;background:var(--paper-2);box-shadow:var(--hs-2);transition:transform var(--t-fast),box-shadow var(--t-fast)}
 .cart:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
@@ -156,6 +156,7 @@ a{color:inherit}
 .fchip{min-height:44px;padding:6px 16px;border:var(--line);border-radius:999px;background:var(--paper-2);font:700 15px/1 var(--f-dot);transition:transform var(--t-fast)}
 .fchip:active{transform:translateY(2px)}
 .fchip[aria-pressed="true"]{background:var(--ink);color:var(--paper-2)}
+.fchip--ko{font-family:var(--f-body)} /* 한글이 든 탭("3학년")은 본문 글꼴 — 픽셀 글꼴은 숫자·영문에만 */
 .note{font-size:15px;color:var(--ink-2);font-weight:600;margin-bottom:14px}
 .rank{display:grid;gap:8px}
 .rank-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:56px;padding:6px 14px;border:var(--line);border-radius:var(--r-1);background:var(--paper-2);font-weight:700;font-size:17px}
@@ -398,13 +399,13 @@ a{color:inherit}
   </div>
 </section>
 
-<!-- 1. 학기 선택 (메인 페이지에서 로그인한 학생이 바로 보는 첫 화면) -->
+<!-- 1. 학년 선택 (메인 페이지에서 로그인한 학생이 바로 보는 첫 화면) -->
 <section id="s-sem" class="screen">
   <div class="halftone" style="width:min(70vw,760px);right:-18%;top:-20%"></div>
   <div class="page">
     <div class="head">
-      <h2 class="h-xl">어느 학기를 할까?</h2>
-      <p class="wordpack"><span class="dot">20 WORDS</span>학기마다 단어 20개</p>
+      <h2 class="h-xl">몇 학년 단어로 할까?</h2>
+      <p class="wordpack"><span class="dot">50 WORDS</span>학년마다 50개 · 매 판 새로 뽑아요</p>
     </div>
     <p class="lead" id="hello"></p>
     <div id="sem-list" class="carts"></div>
@@ -431,7 +432,7 @@ a{color:inherit}
     </div>
     <div class="actions">
       <button class="btn" id="show-words" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>단어·그림 보기</span></button>
-      <button class="btn" id="back-sem" type="button"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>학기 선택</span></button>
+      <button class="btn" id="back-sem" type="button"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>학년 선택</span></button>
     </div>
   </div>
 </section>
@@ -441,7 +442,7 @@ a{color:inherit}
   <div class="halftone" style="--c:var(--yellow);width:min(70vw,760px);right:-20%;top:-25%"></div>
   <div class="page" style="max-width:760px">
     <div class="head"><h2 class="h-xl">반 순위</h2></div>
-    <div id="rank-tabs" class="tabs" role="group" aria-label="학기 고르기"></div>
+    <div id="rank-tabs" class="tabs" role="group" aria-label="학년 고르기"></div>
     <p id="rank-note" class="note"></p>
     <div class="win">
       <div class="win__bar"><i class="win__box"></i><span class="win__title">RANK.EXE</span><i class="win__box"></i></div>
@@ -496,8 +497,12 @@ const RECORD_URL = String(CONFIG.RECORD_URL || '').trim();
 const BONUS_SEC = 2; // 한 세트를 맞힐 때마다 늘어나는 시간(초)
 // n: 단어 수, t: 제한 시간(초), preview: 시작 전에 카드를 모두 보여 주는 시간(초)
 const LEVELS = { 1:{n:2,t:60}, 2:{n:3,t:90}, 3:{n:4,t:120}, 4:{n:5,t:150,preview:3}, 5:{n:6,t:180,preview:4} };
-const SEMS = ['3-1','3-2','4-1','4-2'];
-const SEM_COLOR = { '3-1':'yellow', '3-2':'cobalt', '4-1':'red', '4-2':'night' };
+// 학년 (변수 이름 sem은 예전 '학기' 때 이름을 그대로 씀. 화면에는 '학년'으로 보임)
+const SEMS = ['3','4','5','6'];
+const SEM_COLOR = { '3':'yellow', '4':'cobalt', '5':'red', '6':'night' };
+const SEM_TOPIC = { '3':'교실 · 집 · 가족 · 몸', '4':'동물 · 날씨 · 옷 · 탈것', '5':'음식 · 악기 · 운동 · 느낌', '6':'장소 · 직업 · 자연 · 건강' };
+const OLD_SEM = { '3-1':'3', '3-2':'3', '4-1':'4', '4-2':'4' }; // 예전 학기 기록 → 학년
+const semName = s => s + '학년';
 const TYPES = ['en','ko','pic'];
 const LABEL = { en:'영어', ko:'한글', pic:'그림' };
 const COLOR_NAME = { en:'파랑', ko:'노랑', pic:'빨강' };
@@ -517,6 +522,55 @@ function art(id) {
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function wordsOf(sem) { return (WORDS[sem] || []).map(([en, ko, emoji]) => ({ en, ko, emoji })); }
+
+/* 단어 더미에서 한 판의 단어 n개를 뽑음 (화면·저장과 떨어진 순수 함수 — node로 따로 떼어 시험할 수 있음)
+   allNames: 그 학년 전체 단어(영어)   left: 더미에 남은 단어   last: 바로 앞 판 단어
+   groups: 한 판에 함께 나오지 않는 묶음 [[a,b], …]   rand: 0 이상 1 미만 난수 함수
+   돌려주는 값: { picked: 이번 판 단어(순서 섞음), left: 새 더미 } — 넘겨받은 배열은 바꾸지 않음 */
+function pickWords(allNames, left, last, n, groups, rand) {
+  rand = typeof rand === 'function' ? rand : Math.random;
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const all = [];
+  (Array.isArray(allNames) ? allNames : []).forEach(w => { if (typeof w === 'string' && w && all.indexOf(w) < 0) all.push(w); });
+  const inAll = new Set(all);
+  n = Math.max(0, Math.min(Math.floor(Number(n)) || 0, all.length));
+  // 1. 지금 단어 목록에 없는 단어(선생님이 바꾼 단어)와 겹친 단어는 더미에서 지움
+  const seen = new Set();
+  let deck = (Array.isArray(left) ? left : []).filter(w => inAll.has(w) && !seen.has(w) && seen.add(w));
+  const lastSet = new Set((Array.isArray(last) ? last : []).filter(w => inAll.has(w)));
+  // 묶음: 단어 → 한 판에 같이 나오면 안 되는 단어들
+  const apart = new Map();
+  (Array.isArray(groups) ? groups : []).forEach(g => {
+    if (!Array.isArray(g)) return;
+    g.forEach(a => g.forEach(b => { if (a !== b) { if (!apart.has(a)) apart.set(a, new Set()); apart.get(a).add(b); } }));
+  });
+  const clash = (w, picked) => apart.has(w) && picked.some(p => apart.get(w).has(p));
+  // 3~5. 더미 앞에서부터 차례로 고름. 이미 고른 단어나 같은 묶음 단어는 건너뜀(건너뛴 단어는 더미에 남아 다음 판에 나옴)
+  const picked = [];
+  const scan = list => {
+    for (const w of list) {
+      if (picked.length >= n) break;
+      if (picked.indexOf(w) < 0 && !clash(w, picked)) picked.push(w);
+    }
+  };
+  scan(deck);
+  let next = deck.filter(w => picked.indexOf(w) < 0); // 아직 안 나온 단어(이번 바퀴)
+  // 2. 더미가 바닥나 n개를 못 채우면 새 더미를 섞어 뒤에 붙이고 이어서 고름.
+  //    새 더미 = 학년 전체 중 아직 더미에서 기다리는 단어를 뺀 모두. 바로 앞 판 단어와 이번 판에 이미 고른 단어는 새 더미 맨 뒤로.
+  //    (더미가 바닥날 때 채워야 50개가 모두 한 번씩 나온 뒤에 다시 나옴. 새 더미가 학년 전체를 다 보므로
+  //     6번 '전체에서 채우기'도 여기서 함께 됨. 그래도 모자라면 묶음 때문에 더 고를 단어가 없는 것)
+  if (picked.length < n) {
+    const wait = new Set(next), back = new Set(picked.concat(Array.from(lastSet)));
+    const fresh = all.filter(w => !wait.has(w));
+    const pile = mix(fresh.filter(w => !back.has(w))).concat(mix(fresh.filter(w => back.has(w))));
+    const fromOld = picked.length;
+    scan(pile);
+    const fromPile = picked.slice(fromOld);
+    next = next.concat(pile.filter(w => fromPile.indexOf(w) < 0));
+  }
+  // 7. 고른 단어는 더미에서 빠진 상태로, 순서를 섞어서 돌려줌
+  return { picked: mix(picked.slice()), left: next };
+}
 function starsNode(n) {
   n = Math.max(0, Math.min(5, Number(n) || 0));
   const s = el('span', 'stars'); s.setAttribute('aria-label', '별 ' + n + '개 / 5개');
@@ -533,7 +587,9 @@ const PRACTICE = onOff(QS.get('practice')) === true; // 연습 모드: 시간 �
 
 /* ---------- 이 기기 저장 ---------- */
 function load() {
-  const base = { players:{}, bgm:true, sfx:true, last:'', pending:[] };
+  // 주의: 여기 기본값에 v를 넣지 말 것 (넣으면 예전 저장을 이미 옮긴 것으로 보고 옮기기를 건너뜀)
+  // deck: 학생·학년마다 단어 더미 { left:[남은 단어], last:[바로 앞 판 단어] }
+  const base = { players:{}, bgm:true, sfx:true, last:'', pending:[], deck:{} };
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object') return Object.assign(base, d); } catch (e) {}
   return base;
 }
@@ -541,8 +597,40 @@ const db = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 function prog(nick, sem) {
   const p = db.players[nick] = db.players[nick] || {};
-  return p[sem] = p[sem] || { cleared:0, best:{} };
+  const r = p[sem] = p[sem] || { cleared:0, best:{} };
+  if (!r.best || typeof r.best !== 'object') r.best = {};
+  return r;
 }
+// 기록 합치기: 깬 레벨은 큰 값(최대 5), 레벨별 최고 점수도 레벨마다 큰 값. 바뀐 것이 있으면 true
+function mergeProg(dst, src) {
+  if (!src || typeof src !== 'object') return false;
+  let changed = false;
+  const c = Math.min(5, Number(src.cleared) || 0);
+  if (c > (Number(dst.cleared) || 0)) { dst.cleared = c; changed = true; }
+  Object.entries(src.best && typeof src.best === 'object' ? src.best : {}).forEach(([l, v]) => {
+    v = Number(v) || 0;
+    if (v > (Number(dst.best[l]) || 0)) { dst.best[l] = v; changed = true; }
+  });
+  return changed;
+}
+// 예전 학기 기록(3-1·3-2 → 3학년, 4-1·4-2 → 4학년)을 학년으로 옮김. 저장 버전 v가 2보다 작을 때 한 번만
+(function migrateOld() {
+  if (Number(db.v) >= 2) return;
+  try {
+    if (!db.players || typeof db.players !== 'object') db.players = {};
+    Object.keys(db.players).forEach(nick => {
+      const p = db.players[nick]; if (!p || typeof p !== 'object') return;
+      Object.keys(OLD_SEM).forEach(old => {
+        if (!(old in p)) return;
+        mergeProg(prog(nick, OLD_SEM[old]), p[old]);
+        delete p[old];
+      });
+    });
+    if (!Array.isArray(db.pending)) db.pending = [];
+    db.pending.forEach(r => { if (r && OLD_SEM[r.sem]) r.sem = OLD_SEM[r.sem]; });
+  } catch (e) {}
+  db.v = 2; save();
+})();
 if (onOff(QS.get('sfx')) !== null) db.sfx = onOff(QS.get('sfx'));
 if (onOff(QS.get('bgm')) !== null) db.bgm = onOff(QS.get('bgm'));
 
@@ -561,15 +649,30 @@ function sendRecord(rec) {
   save();
   flushPending();
 }
+// 반 기록 저장소(Code.gs) 버전 확인. 예전 Code.gs는 학년 기록("3")을 거부하므로, 새 버전(v 2 이상)일 때만 기록을 보냄
+// serverV: 0 = 아직 모름, -1 = 예전 버전(버전 표시 없음), 2 이상 = 새 버전
+let serverV = 0;
+async function checkServer() {
+  if (serverV >= 2) return true;
+  try {
+    const d = await apiGet({});
+    serverV = d && Number(d.v) >= 2 ? Number(d.v) : -1;
+  } catch (e) { return false; } // 인터넷 오류: 다음 기회에 다시 확인
+  return serverV >= 2;
+}
+const REDEPLOY_MSG = '선생님께: 반 기록 저장소(Code.gs)를 새 버전으로 다시 배포해 주세요. 그 전까지 기록은 이 기기에 모아 둡니다.';
 let flushing = false;
 async function flushPending() {
   if (!RECORD_URL || flushing || !db.pending.length) return;
   flushing = true;
   try {
-    while (db.pending.length) {
-      await fetch(RECORD_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-        body: JSON.stringify(db.pending[0]), signal: timeoutSignal(10000) });
-      db.pending.shift(); save();
+    // 예전 버전 저장소이거나 확인을 못 하면 보내지 않고 이 기기에 모아 둠 (다음에 다시 확인)
+    if (await checkServer()) {
+      while (db.pending.length) {
+        await fetch(RECORD_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+          body: JSON.stringify(db.pending[0]), signal: timeoutSignal(10000) });
+        db.pending.shift(); save();
+      }
     }
   } catch (e) { /* 인터넷이 끊기면 다음에 다시 보냄 */ }
   flushing = false;
@@ -578,13 +681,13 @@ async function syncPlayer() {
   if (!RECORD_URL || !st.nick) return;
   try {
     const data = await apiGet({ action:'player', nick:st.nick });
+    if (!data || typeof data !== 'object') return;
     let changed = false;
-    SEMS.forEach(s => {
-      const r = data && data[s]; if (!r) return;
-      const p = prog(st.nick, s);
-      const c = Math.min(5, Number(r.cleared) || 0);
-      if (c > p.cleared) { p.cleared = c; changed = true; }
-      Object.entries(r.best || {}).forEach(([l, v]) => { v = Number(v) || 0; if (v > (p.best[l] || 0)) { p.best[l] = v; changed = true; } });
+    // 예전 버전 저장소가 학기 키('3-1' 등)로 답해도 학년 키에 합침
+    Object.keys(data).forEach(k => {
+      const s = OLD_SEM[k] || k;
+      if (!SEMS.includes(s)) return;
+      if (mergeProg(prog(st.nick, s), data[k])) changed = true;
     });
     if (changed) { save(); if (isActive('s-sem')) renderSem(); if (isActive('s-level')) renderLevels(); }
   } catch (e) {}
@@ -776,7 +879,7 @@ const MAIN_URL = String(CONFIG.MAIN_URL || '').trim();
 });
 $('#practice-tag').hidden = !PRACTICE;
 
-/* ---------- 1. 학기 선택 ---------- */
+/* ---------- 1. 학년 선택 ---------- */
 function renderSem() {
   $('#hello').textContent = st.nick + ' 님, 레벨 1부터 차례대로 깨 보세요!';
   const box = $('#sem-list'); box.innerHTML = '';
@@ -784,20 +887,20 @@ function renderSem() {
     const p = prog(st.nick, s), done = p.cleared >= 5;
     const b = el('button', 'cart t-' + SEM_COLOR[s]); b.type = 'button';
     const label = el('span', 'cart__label');
-    label.append(el('span', 'cart__en', 'SEMESTER'), el('span', 'cart__name', s),
-                 el('span', 'cart__ko', s[0] + '학년 ' + s[2] + '학기'));
+    label.append(el('span', 'cart__en', 'GRADE ' + s), el('span', 'cart__name', semName(s)),
+                 el('span', 'cart__ko', SEM_TOPIC[s] || ''));
     const meta = el('span', 'cart__meta');
     const next = el('span', 'skill' + (done ? ' skill--done' : ''), done ? '완료! 연습하기' : '레벨 ' + (p.cleared + 1) + ' 도전');
     meta.append(starsNode(p.cleared), next);
     b.append(el('span', 'cart__ridge'), label, meta);
     if (done) { const c = el('span', 'cart__check'); c.appendChild(icon('i-check')); b.appendChild(c); }
-    b.setAttribute('aria-label', s + ' 학기, ' + (done ? '모든 레벨 완료' : '레벨 ' + (p.cleared + 1) + ' 도전'));
+    b.setAttribute('aria-label', semName(s) + ', ' + (done ? '모든 레벨 완료' : '레벨 ' + (p.cleared + 1) + ' 도전'));
     b.onclick = () => enterSem(s);
     box.appendChild(b);
   });
 }
 
-/* 학기를 고르면: 5레벨을 모두 깬 학생은 레벨 선택, 아니면 다음 레벨 바로 시작 */
+/* 학년을 고르면: 5레벨을 모두 깬 학생은 레벨 선택, 아니면 다음 레벨 바로 시작 */
 function semDone(sem) { return prog(st.nick, sem).cleared >= 5; }
 function enterSem(sem) {
   st.sem = sem;
@@ -816,7 +919,7 @@ function backToMenu() {
 // 아직인 학생: 깬 레벨은 체크만 보이고, 지금 도전할 레벨 하나만 누를 수 있음 (순서대로 진행)
 function renderLevels() {
   const p = prog(st.nick, st.sem), allDone = p.cleared >= 5, box = $('#level-list'); box.innerHTML = '';
-  $('#level-title').textContent = st.sem + (allDone ? ' 연습' : ' 학기');
+  $('#level-title').textContent = semName(st.sem) + (allDone ? ' 연습' : '');
   $('#level-badge').hidden = !allDone;
   $('#level-lead').textContent = allDone ? '연습할 레벨을 골라요.' : '레벨 ' + (p.cleared + 1) + '에 도전해요! 레벨은 1부터 차례대로 깨야 해요.';
   for (let l = 1; l <= 5; l++) {
@@ -841,17 +944,19 @@ function renderLevels() {
 $('#back-sem').addEventListener('click', () => { renderSem(); show('s-sem'); });
 
 async function showWordList(sem) {
-  sem = SEMS.includes(sem) ? sem : '3-1';
+  sem = SEMS.includes(sem) ? sem : '3';
   const list = wordsOf(sem);
   await Promise.all(list.map(w => resolveImg(w.en)));
   const grid = el('div', 'wgrid');
   list.forEach(w => grid.appendChild(wordItem(w, true)));
   const tabs = el('div', 'tabs');
-  SEMS.forEach(s => { const b = el('button', 'fchip', s); b.type = 'button'; b.setAttribute('aria-pressed', String(s === sem)); b.onclick = () => showWordList(s); tabs.appendChild(b); });
+  SEMS.forEach(s => { const b = el('button', 'fchip fchip--ko', semName(s)); b.type = 'button'; b.setAttribute('aria-pressed', String(s === sem)); b.onclick = () => showWordList(s); tabs.appendChild(b); });
+  const withFile = list.filter(w => imgCache[w.en]).length;
   openModal('WORDS.EXE', [
     tabs,
-    el('h3', null, sem + ' 단어 ' + list.length + '개'),
+    el('h3', null, semName(sem) + ' 단어 ' + list.length + '개'),
     el('p', 'msg', '카드를 누르면 발음을 들을 수 있어요. 그림 파일이 없는 단어는 임시 그림으로 보여요.'),
+    el('p', 'msg', '그림 파일 있는 단어 ' + withFile + '개 / ' + list.length + '개'),
     grid,
     acts(btn('닫기', '', closeModal, 'i-x'))
   ]);
@@ -874,11 +979,11 @@ $('#show-words').addEventListener('click', () => showWordList(st.sem));
 $('#sem-words').addEventListener('click', () => showWordList(st.sem));
 
 /* ---------- 반 순위 ---------- */
-let rankSem = '3-1', rankReq = 0;
-function openRank() { rankSem = st.sem || '3-1'; renderRankTabs(); loadRank(); show('s-rank'); }
+let rankSem = '3', rankReq = 0;
+function openRank() { rankSem = SEMS.includes(st.sem) ? st.sem : '3'; renderRankTabs(); loadRank(); show('s-rank'); }
 function renderRankTabs() {
   const box = $('#rank-tabs'); box.innerHTML = '';
-  SEMS.forEach(s => { const b = el('button', 'fchip', s); b.type = 'button'; b.setAttribute('aria-pressed', String(s === rankSem)); b.onclick = () => { rankSem = s; renderRankTabs(); loadRank(); }; box.appendChild(b); });
+  SEMS.forEach(s => { const b = el('button', 'fchip fchip--ko', semName(s)); b.type = 'button'; b.setAttribute('aria-pressed', String(s === rankSem)); b.onclick = () => { rankSem = s; renderRankTabs(); loadRank(); }; box.appendChild(b); });
 }
 function localRank(sem) {
   return Object.keys(db.players).map(n => {
@@ -892,13 +997,15 @@ async function loadRank() {
   if (!RECORD_URL) { note.textContent = '반 기록 저장소가 아직 연결되지 않아 이 기기의 기록만 보여요.'; renderRankRows(localRank(rankSem)); return; }
   note.textContent = '불러오는 중…';
   try {
-    const data = await apiGet({ action:'rank', sem:rankSem });
+    const [data] = await Promise.all([apiGet({ action:'rank', sem:rankSem }), checkServer()]);
     if (req !== rankReq) return;
-    note.textContent = rankSem + ' 학기 · 레벨별 최고 점수를 더한 점수';
+    note.textContent = semName(rankSem) + ' · 레벨별 최고 점수를 더한 점수';
+    if (serverV < 0) note.append(document.createElement('br'), REDEPLOY_MSG); // 예전 Code.gs: 다시 배포 안내
     renderRankRows(Array.isArray(data) ? data : []);
   } catch (e) {
     if (req !== rankReq) return;
     note.textContent = '반 기록을 불러오지 못해 이 기기의 기록만 보여요.';
+    if (serverV < 0) note.append(document.createElement('br'), REDEPLOY_MSG);
     renderRankRows(localRank(rankSem));
   }
 }
@@ -916,15 +1023,31 @@ $('#to-rank').addEventListener('click', openRank);
 $('#rank-back').addEventListener('click', () => { renderSem(); show('s-sem'); });
 
 /* ---------- 3. 게임 ---------- */
+// 이번 판 단어: 학생·학년마다 이 기기에 둔 단어 더미에서 꺼냄 (50개를 모두 한 번씩 본 뒤 다시 나옴)
+function drawWords(sem, n) {
+  const list = wordsOf(sem);
+  try {
+    if (!db.deck || typeof db.deck !== 'object') db.deck = {};
+    const mine = db.deck[st.nick] = db.deck[st.nick] && typeof db.deck[st.nick] === 'object' ? db.deck[st.nick] : {};
+    const deck = mine[sem] = mine[sem] && typeof mine[sem] === 'object' ? mine[sem] : { left:[], last:[] };
+    const apart = window.WORD_APART && typeof window.WORD_APART === 'object' ? window.WORD_APART[sem] : null;
+    const r = pickWords(list.map(w => w.en), deck.left, deck.last, n, apart || [], Math.random);
+    deck.left = r.left; deck.last = r.picked.slice();
+    save();
+    return r.picked.map(en => list.find(w => w.en === en)).filter(Boolean);
+  } catch (e) {
+    return shuffle(list).slice(0, n); // 더미에 문제가 생겨도 게임은 멈추지 않게 그냥 무작위로
+  }
+}
 async function startGame(level) {
   closeModal();
   const cfg = LEVELS[level];
   st.level = level;
-  st.words = shuffle(wordsOf(st.sem)).slice(0, cfg.n);
+  st.words = drawWords(st.sem, cfg.n);
   await Promise.all(st.words.map(w => resolveImg(w.en)));
   Object.assign(st, { sel:{ en:null, ko:null, pic:null }, locked:false, score:0, combo:0, matched:0, time:cfg.t, total:cfg.t, over:false });
   $('#hud-level').textContent = 'LV.' + level;
-  $('#hud-sem').textContent = st.sem + ' 학기';
+  $('#hud-sem').textContent = semName(st.sem);
   $('#timer').classList.toggle('free', PRACTICE);
   updateHud();
   buildBoard();
@@ -1074,12 +1197,12 @@ function levelClear() {
   const last = st.level === 5;
   setTimeout(() => openModal('CLEAR.EXE', [
     art('art-trophy'),
-    el('h3', null, last ? st.sem + ' 학기 모든 레벨 완료!' : '레벨 ' + st.level + ' 성공!'),
+    el('h3', null, last ? semName(st.sem) + ' 모든 레벨 완료!' : '레벨 ' + st.level + ' 성공!'),
     el('p', 'calc', PRACTICE ? '연습 모드 · 시간 보너스 없음' : '찾은 점수 ' + found + ' + 남은 시간 보너스 ' + bonus),
     el('div', 'total num', st.score + ' PT'),
     isBest ? el('span', 'sticker', '최고 기록!') : null,
     last ? el('p', 'msg', '이제 레벨을 골라서 연습할 수 있어요.') : null,
-    last ? acts(btn('레벨 선택', 'primary', backToMenu, 'i-list'), btn('학기 선택', '', () => { backToMenu(); renderSem(); show('s-sem'); }, 'i-back'))
+    last ? acts(btn('레벨 선택', 'primary', backToMenu, 'i-list'), btn('학년 선택', '', () => { backToMenu(); renderSem(); show('s-sem'); }, 'i-back'))
          : acts(btn('다음 레벨', 'primary', () => startGame(st.level + 1), 'i-arrow'),
                 btn('다시하기', '', () => startGame(st.level), 'i-retry'),
                 btn('레벨 선택', '', backToMenu, 'i-list'))
