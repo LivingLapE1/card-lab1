@@ -951,12 +951,10 @@ async function showWordList(sem) {
   list.forEach(w => grid.appendChild(wordItem(w, true)));
   const tabs = el('div', 'tabs');
   SEMS.forEach(s => { const b = el('button', 'fchip fchip--ko', semName(s)); b.type = 'button'; b.setAttribute('aria-pressed', String(s === sem)); b.onclick = () => showWordList(s); tabs.appendChild(b); });
-  const withFile = list.filter(w => imgCache[w.en]).length;
   openModal('WORDS.EXE', [
     tabs,
     el('h3', null, semName(sem) + ' 단어 ' + list.length + '개'),
-    el('p', 'msg', '카드를 누르면 발음을 들을 수 있어요. 그림 파일이 없는 단어는 임시 그림으로 보여요.'),
-    el('p', 'msg', '그림 파일 있는 단어 ' + withFile + '개 / ' + list.length + '개'),
+    el('p', 'msg', '카드를 누르면 발음을 들을 수 있어요.'),
     grid,
     acts(btn('닫기', '', closeModal, 'i-x'))
   ]);
@@ -965,10 +963,10 @@ function wordItem(w, showFile) {
   const it = el('button', 'witem'); it.type = 'button';
   const p = el('span', 'wp'); p.appendChild(picNode(w));
   it.append(p, el('span', 'we', w.en), el('span', 'wk', w.ko));
-  if (showFile) {
-    const tag = el('span', 'wt' + (imgCache[w.en] ? '' : ' miss'));
-    if (imgCache[w.en]) { tag.appendChild(icon('i-check')); tag.appendChild(el('span', null, '그림 파일')); }
-    else tag.appendChild(el('span', null, w.en + '.png 없음'));
+  if (showFile && !imgCache[w.en]) {
+    // 그림 파일이 빠졌을 때만 알려 줌 (지금은 200개 모두 있음)
+    const tag = el('span', 'wt miss');
+    tag.appendChild(el('span', null, w.en + '.png 없음'));
     it.appendChild(tag);
   }
   it.setAttribute('aria-label', w.en + ' ' + w.ko + ' 발음 듣기');
